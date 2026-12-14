@@ -750,6 +750,11 @@ val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 // ------------------------------------------------------------------ разбор JSON
 
 object SkinParser {
+    val COLOR_KEYS = setOf("background", "key", "keyText", "func", "funcText", "accent", "accentText")
+
+    fun parseColor(s: String?): Int? =
+        if (s.isNullOrBlank()) null else runCatching { AndroidColor.parseColor(s.trim()) }.getOrNull()
+
     private val SELECTORS = setOf("*", "letter", "digit", "punct", "func", "shift", "backspace", "mode", "globe", "emoji", "space", "enter")
     private val PATTERN_KINDS = setOf("pixels", "dots", "planks", "stripes", "grid", "checker", "hex", "noise")
     private val VAR_HEAD_REGEX = Regex("^\\$([A-Za-z0-9_-]+)(.*)$")
@@ -793,7 +798,7 @@ object SkinParser {
             }
             return base
         }
-        return PluginParser.parseColor(trimmed)?.let { Color(it) }
+        return parseColor(trimmed)?.let { Color(it) }
     }
 
     private fun color(s: String?, field: String, vars: Map<String, Color> = emptyMap()): Color? {
@@ -1037,7 +1042,7 @@ object SkinParser {
         val colors = HashMap<String, Int>()
         o.optJSONObject("colors")?.let { c ->
             c.keys().forEach { key ->
-                if (key in PluginParser.COLOR_KEYS) {
+                if (key in COLOR_KEYS) {
                     resolveColorToken(c.optString(key), vars)?.let { colors[key] = it.toArgb() }
                 }
             }
@@ -1552,7 +1557,7 @@ internal fun DrawScope.drawSkinKey(
         if (dark) Color(0xD915181F) else Color(0x8FB2B9C5)
     } else Color.Black.copy(alpha = 0.3f)
     val lightColor = if (dark) Color(0x9E4A5366) else Color(0xE8FFFFFF)
-    val tilt = if ((part and SKIN_SHADOW) != 0 && shadow > 0f) ModSensors.shadowOffset else Offset.Zero
+    val tilt = Offset.Zero
     fun shadows(cv: android.graphics.Canvas, p: Float) {
         if (shadow > 0f) {
             if (material == SkinMaterial.NEUMORPH) {

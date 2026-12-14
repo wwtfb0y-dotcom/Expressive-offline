@@ -1,78 +1,83 @@
-# Expressive Keyboard
+# Expressive Offline
 
-An Android keyboard built with Kotlin, Jetpack Compose and the Material 3 Expressive components
-(`androidx.compose.material3` 1.5): `MaterialExpressiveTheme` with the expressive motion scheme,
-`MaterialShapes`, `LoadingIndicator`, wavy progress indicators and connected toggle button groups.
-Highly customizable and extensible with plugins and JavaScript mods.
+Клавиатура для Android 8.0 и новее, ориентированная на Google Pixel 9. Версия 1.1, пакет `com.expressive.offline.keyboard`. Её можно установить рядом с исходной Expressive Keyboard. Данные прежней клавиатуры не переносятся.
 
-<!-- Add 2–3 screenshots here, for example:
-<p>
-  <img src="screenshots/keyboard.png" width="250">
-  <img src="screenshots/settings.png" width="250">
-</p>
--->
+Встроены русская и английская раскладки, цифры и символы, эмодзи, локальные подсказки и коррекция по пробелу. Для паролей, числовых полей и редакторов с запретом персонализации используется прямой ввод. Если приложение выдаёт секрет за обычный текст, клавиатура может предложить подсказку. В настройках можно полностью выключить автокоррекцию.
 
-## Download
+## Установка на Pixel 9 без компьютера
 
-Get the latest APK from [Releases](https://github.com/kotlalipopus/Expressive-Keyboard/releases/latest).
+### Если у вас уже есть проверенный APK
 
-Requires Android 8.0 or newer.
+Скачайте файл `Expressive-Offline-debug.apk` и контрольную сумму из одного доверенного источника. Перейдите к разделу «Проверка и установка». Архив исходников и файл patch на Android установить нельзя.
 
-## Features
+### Как собрать APK на GitHub с телефона
 
-- **Typing:** word suggestions, autocorrect, glide (swipe) typing
-- **Languages:** 90+ layouts; Chinese (Pinyin, simplified and traditional) and Japanese (Romaji → Kana) input; Indic scripts (InScript)
-- **Emoji:** all Unicode 16 emoji, search in English and Russian, skin tones, built-in styles (Twemoji, Noto, Blob, OpenMoji)
-- **First-run setup:** new users pick a theme, how many expressive shapes they want and which features to keep
-- **Designs:** Material 3 Expressive, Material 3 (Google guidelines), Liquid Glass, Classic, Neon, Neumorphism, Samsung-like, Nothing-like — one tap
-- **Shapes:** lots of shapes, accents only, or no shapes at all (Settings → Colors & background)
-- **App language:** Russian or English
-- **Panels:** emoji, GIFs, clipboard, translator, voice input
-- **Look:** Material You colors, themes and skins, custom fonts (.ttf/.otf), a photo from your gallery behind the keys
-- **Layout:** key height and corner radius, spacing, keyboard width, one-handed mode
-- **Feedback:** adjustable vibration and sound
-- **Privacy:** incognito mode; suggestions and dictionary learning are turned off in password fields
-- **Plugins and mods:** custom buttons, shortcuts, layouts, themes and JavaScript scripts that can draw and animate over the keyboard, press keys and change layouts on the fly
+1. В Chrome войдите в GitHub и откройте [Actions → Expressive Offline APK](https://github.com/wwtfb0y-dotcom/Expressive-offline/actions/workflows/build.yml). Для ручного запуска нужны права записи и включённые Actions. При отсутствии кнопок выберите в меню Chrome «Версия для ПК».
+2. После слияния изменений откройте **Run workflow**, выберите ветку **main** и вариант **debug**. До слияния в main находится старый процесс Build APK. Если запускаете до слияния, выбирайте только ветку **feature/offline-pixel9**, убедитесь, что в ней находится обновлённый build.yml. Если GitHub не показывает новый параметр signing, дождитесь слияния или используйте уже проверенный APK. Сборка прежней main имеет другие разрешения.
+3. Подтвердите **Run workflow**. Откройте появившийся запуск, сверьте ветку и дождитесь зелёного статуса **Success**. Сборки проверки pull request не публикуют APK.
+4. На странице запуска, внизу раздела **Summary → Artifacts**, нажмите **Expressive-Offline-debug**. Архив доступен 7 дней. В приложении «Файлы» откройте «Загрузки», выберите ZIP и нажмите «Извлечь». Внутри должны быть APK и одноимённый файл с расширением `.sha256`. Архив unsigned-input для установки не подходит.
 
-## Installation
+### Проверка и установка
 
-1. Download and install the APK from [Releases](https://github.com/kotlalipopus/Expressive-Keyboard/releases/latest).
-2. Open the app and enable the keyboard in system settings.
-3. Select Expressive Keyboard as your input method.
+1. Сравните SHA-256 файла APK с 64 символами в начале файла `.sha256`. Можно воспользоваться доверенной локальной утилитой для подсчёта SHA-256. В уже установленном Termux с доступом к «Загрузкам» перейдите в каталог с обоими файлами и выполните `sha256sum -c Expressive-Offline-debug.apk.sha256`. Ожидается OK. Контрольная сумма из того же архива выявляет повреждения, но не гарантирует подлинность источника. Для файла из чата используйте сумму из сообщения.
+2. Откройте APK через «Файлы». Если Android попросит разрешение на установку из этого источника, разрешите его только приложению «Файлы», установите пакет и затем отзовите разрешение через «Настройки → Приложения → Специальный доступ → Установка неизвестных приложений». Не отключайте Play Protect. При предупреждении о вредоносном файле остановитесь и проверьте источник.
+3. Откройте **Expressive Offline → Включить**. На Pixel доступен также путь «Настройки → Система → Клавиатура → Экранная клавиатура → Управление экранными клавиатурами». Названия могут отличаться в зависимости от версии ОС. Включите только **Expressive Offline**. Android показывает системное предупреждение о доступе любой клавиатуры к вводу.
+4. Вернитесь в приложение, нажмите **Выбрать клавиатуру** и укажите Expressive Offline. Оставьте доступной запасную клавиатуру до конца теста. Проверяйте сначала с вымышленными данными.
 
-## Permissions
+**Обновления.** Вариант debug использует оптимизированный APK с отключённой отладкой и одноразовым сертификатом Android Debug. Каждая новая сборка получает другую подпись. При конфликте подписей сначала экспортируйте тему и переключитесь на запасную клавиатуру. Удалите только Expressive Offline, затем установите новую версию. Удаление стирает настройки, локальные слоты и копию фонового изображения. Для обновлений поверх установленной версии используйте постоянный release-сертификат и увеличивайте versionCode.
 
-| Permission | Why |
-|---|---|
-| Internet | GIFs (Giphy), translator, downloading suggestion dictionaries, mods with the `network` permission |
-| Microphone | Voice input |
-| Vibration | Haptic feedback on key press |
+## Управление и оформление
 
-Your typed text is not sent anywhere unless you use the translator yourself or install a mod
-that has both network and text-reading permissions.
+- Глобус переключает RU/EN, **?123** открывает символы, кнопка второго набора переключает страницы. Для «ё» удерживайте «е». Удержание удаления запускает повтор.
+- Нажмите кнопку с сеткой над клавишами. Стрелки перемещают курсор, команды выделения, копирования и вставки выполняет редактор. Некоторые приложения эти команды не поддерживают.
+- В приложении настроек откройте нужную строку. Выбор сохраняется и отражается на макете. Цвет задаётся тремя ползунками RGB и кнопкой «Применить». Для возврата к цвету оформления выберите «Из темы». В макете можно менять язык, страницы, регистр и эмодзи, он не собирает введённые слова. Для обновления уже открытой клавиатуры переведите фокус в другое поле.
+- Доступны Material 3 Expressive, восемь дополнительных оформлений, Material You, светлый, тёмный и AMOLED-режимы, встроенные шрифты, формы, прозрачность, размеры, расстояния, скругление, скорость и интенсивность нажатий. Вибрация зависит от аппаратной поддержки и настроек Android.
+- «Выбрать фон» принимает локальные JPEG, PNG и WebP до 12 МиБ, до 12 000 пикселей по каждой стороне. Выбирайте внутреннее хранилище Pixel. Изображение уменьшается и перекодируется в закрытый JPEG без переноса исходного файла и EXIF. «Убрать фото» удаляет локальную копию. При наличии фото оно закрывает цвет фона.
+- Три слота хранят параметры оформления. «Сохранить» перезаписывает выбранный слот. Импорт JSON сразу меняет активные параметры. Перед импортом сохраните их в свободный слот. В обмен не включаются фото, звук, вибрация, автокоррекция и ввод. Для обмена используйте локальную папку телефона. Облачные провайдеры не поддерживаются. Экспортированный файл остаётся под контролем владельца устройства.
+- Формат v1 — плоский JSON до 4096 байт с полем `version` равным 1 и всеми полями из `ThemeFormat.fields`. Значения — индексы вариантов от нуля. Для цвета 0 означает «из темы», остальные значения равны RGB + 1. Строковые значения, произвольные ключи, URL, дубликаты и вложения отклоняются. Экспорт текущей темы даёт образец.
 
-## Plugins and mods
+## Проверка на физическом устройстве
 
-Plugins are imported in **Settings → Plugins and mods**. The format and JavaScript API are described
-in [PLUGINS.md](PLUGINS.md) (in Russian); examples live in [`app/src/main/assets/plugins`](app/src/main/assets/plugins).
+Используйте тестовый профиль, локальный редактор без синхронизации и вымышленные строки. Не проверяйте на реальных паролях или банковских приложениях.
 
-## Building from source
+1. Включите авиарежим и отдельно проверьте отключение Wi-Fi. Перезагрузите телефон, откройте заметку. Введите «Проверка маяк 42» и «Test river 42». Смените раскладку несколько раз. Проверьте Shift, Enter, пробел, «ё», «@», «₽», вторую страницу символов и эмодзи.
+2. Передвиньте курсор стрелками, вставьте букву, удалите её, затем удерживайте удаление. Проверьте выделение, копирование и вставку строки «Макет-731». После перезапуска у клавиатуры не должно появиться списка скопированных строк. Системный буфер может по-прежнему содержать фрагмент.
+3. Дождитесь загрузки словаря, введите «пожалуста » и проверьте исправление. Выключите коррекцию и повторите. Введите несколько раз «жфыварп987», закройте и откройте клавиатуру. Выдуманное слово не должно стать новым вариантом словаря.
+4. В тестовой форме с явно заданными типами полей введите вымышленные «T3st-Moon!» и «482916» в пароль, видимый пароль, веб-пароль, PIN, телефон, OTP. Проверьте отсутствие кандидатов, автокоррекции и всплывающего предпросмотра в приватных полях. Повторите в редакторе с IME_FLAG_NO_PERSONALIZED_LEARNING. Обычная заметка не моделирует эти флаги. При отсутствии такой формы пометьте тест как невыполненный.
+5. Перейдите в парольное поле посередине обычного слова и обратно. Проверьте отсутствие прежней подсказки. Сверните приложение, смените ориентацию и повторите.
+6. Проверьте высоту, размер букв, шрифт, цвета, прозрачность, звук и вибрацию. Включите «Плавный экран» на Pixel, проверьте скорость нажатий и нагрев в течение пяти минут. Визуальная оценка не заменяет измерения кадров.
+7. Установите нейтральное тестовое фото. Сохраните тему, экспортируйте JSON, смените настройки, импортируйте файл. Сравните предпросмотр с клавиатурой. Проверьте отказ при выборе JSON с дополнительным полем script. Уберите фото и перезапустите приложение.
+8. Включите сеть и повторите тестовые операции. Системная статистика трафика может выявить явную активность. Для полноценной проверки нужны наблюдение за UID и IPC, Logcat, проверка хранилища и тесты восстановления на отдельном устройстве. Отсутствие заметного расхода трафика не доказывает приватность.
 
-You need Android Studio (or JDK 17 and Android SDK 35). The Expressive APIs come from
-`material3:1.5.0-alpha13`, the newest version that still builds with compileSdk 35 and AGP 8.7.
+## Воспроизводимая процедура сборки
+
+JDK 17 или 21, Gradle Wrapper 8.9, Android SDK 35 с Build Tools 35.0.0, Python 3 и Bash. Установите ANDROID_HOME. Первичная загрузка зависимостей требует сети.
 
 ```bash
-git clone https://github.com/kotlalipopus/Expressive-Keyboard.git
-cd Expressive-Keyboard
-./gradlew assembleDebug
+python3 tools/check_privacy.py
+python3 -m unittest discover -s tools -p 'test_*.py'
+bash gradlew --no-configuration-cache testDebugUnitTest lintRelease assembleRelease
+bash tools/sign_apk.sh debug
 ```
 
-Install Android NDK (Side by side) version `28.2.13676358` from the Android Studio SDK Manager to build QuickJS.
-The APK will be in `app/build/outputs/apk/debug/`.
+Итоговые файлы находятся в dist. Тестовый ключ создаётся во временной папке и удаляется после работы. Автоматические проверки проверяют разрешения и подпись непосредственно в APK.
 
-To enable GIF search, put your own Giphy key into `GIPHY_API_KEY` in
-`app/src/main/java/com/expressive/keyboard/Common.kt`. Without a key, a built-in GIF set is used.
+### Стабильная подпись
 
-## License
+Только для владельца репозитория. В Settings → Environments создайте защищённую среду `release`, разрешите развёртывание только из main, включите обязательное одобрение и проверку изменений workflow. Добавьте в эту среду пять секретов.
 
-[MIT](LICENSE)
+| Имя | Значение |
+|---|---|
+| KEYSTORE_BASE64 | Base64 уже имеющегося закрытого хранилища ключей |
+| STORE_PASSWORD | Пароль хранилища |
+| KEY_ALIAS | Псевдоним ключа |
+| KEY_PASSWORD | Пароль ключа |
+| CERT_SHA256 | Проверенный SHA-256 открытого сертификата, 64 шестнадцатеричные цифры, допустимы двоеточия |
+
+После слияния запускайте **Expressive Offline APK → Run workflow → main → release**. Подтвердите защищённое задание. Скачивайте **Expressive-Offline-release**. Без полного комплекта секретов процесс завершится ошибкой. Храните резервную копию ключа отдельно в защищённом месте. Не добавляйте его в git, файлы тем, артефакты и сообщения.
+
+## Документация и лицензия
+
+[Итоговый отчёт](FINAL_SECURITY_REPORT.md) · [Изменения](SECURITY_CHANGES.md) · [Исходный аудит](SECURITY_AUDIT.md). PLUGINS.md относится только к исходному проекту. Поддержки плагинов в этой версии нет.
+
+[MIT](LICENSE). Copyright (c) 2026 kotlalipopus и PythonEather (изменения в форке).

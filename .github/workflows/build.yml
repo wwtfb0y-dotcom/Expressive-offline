@@ -1,44 +1,89 @@
-name: Build APK
+name: Expressive Offline APK
 
 on:
-  push:
-    branches: [ "main", "master" ]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      signing:
+        description: Signing certificate
+        type: choice
+        options: [debug, release]
+        default: debug
+        required: true
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Android setup
-        uses: ./.github/actions/android-setup
-
-      - name: Build Release APK (fast, recommended)
-        continue-on-error: true
-        run: ./gradlew assembleRelease --stacktrace
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Upload Release APK
-        if: always()
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android-setup
+      - name: Check privacy, run tests and build
+        run: |
+          python3 tools/check_privacy.py
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          ./gradlew --no-configuration-cache testDebugUnitTest lintRelease assembleRelease
+          python3 tools/check_privacy.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Sign and verify test APK
+        if: inputs.signing != 'release'
+        run: bash tools/sign_apk.sh debug
+      - name: Upload verified test APK and SHA-256
+        if: github.event_name == 'workflow_dispatch' && inputs.signing == 'debug'
         uses: actions/upload-artifact@v4
         with:
-          name: ExpressiveKeyboard-release-apk
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
-
-      - name: Upload Debug APK
-        if: always()
+          name: Expressive-Offline-debug
+          path: |
+            dist/Expressive-Offline-debug.apk
+            dist/Expressive-Offline-debug.apk.sha256
+          retention-days: 7
+          if-no-files-found: error
+      - name: Require main for stable signing
+        if: inputs.signing == 'release'
+        run: test "$GITHUB_REF" = refs/heads/main
+      - name: Pass unsigned APK and manifest to isolated signing job
+        if: inputs.signing == 'release'
         uses: actions/upload-artifact@v4
         with:
-          name: ExpressiveKeyboard-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          name: unsigned-input
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+
+  sign-release:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.signing == 'release' && github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android-setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-input
+          path: app/build
+      - name: Sign using protected environment and verify certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CERT_SHA256: ${{ secrets.CERT_SHA256 }}
+        run: bash tools/sign_apk.sh release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Expressive-Offline-release
+          path: |
+            dist/Expressive-Offline-release.apk
+            dist/Expressive-Offline-release.apk.sha256
+          retention-days: 7
+          if-no-files-found: error
