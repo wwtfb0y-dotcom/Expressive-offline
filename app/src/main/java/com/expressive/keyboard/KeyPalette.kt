@@ -1,151 +1,14 @@
-@file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.foundation.ExperimentalFoundationApi::class,
-    androidx.compose.ui.text.ExperimentalTextApi::class,
-    androidx.compose.ui.ExperimentalComposeUiApi::class
-)
-
 package com.expressive.keyboard
 
-import android.Manifest
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
-import android.content.SharedPreferences
-import android.content.pm.PackageManager
-import android.graphics.Color as AndroidColor
-import android.graphics.Paint as AndroidPaint
-import android.graphics.Typeface as AndroidTypeface
-import android.graphics.drawable.ColorDrawable
-import android.inputmethodservice.InputMethodService
-import android.media.AudioManager
-import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.SystemClock
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
-import android.provider.OpenableColumns
-import android.provider.Settings
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
-import android.text.InputType
-import android.view.HapticFeedbackConstants
-import android.view.KeyEvent
-import android.view.View
-import android.view.Window
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputConnection
-import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.*
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.zIndex
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.geometry.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.*
-import androidx.compose.ui.layout.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.font.*
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.inputmethod.EditorInfoCompat
-import androidx.core.view.inputmethod.InputConnectionCompat
-import androidx.core.view.inputmethod.InputContentInfoCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import coil.ImageLoader
-import coil.compose.AsyncImage
-import coil.decode.GifDecoder
-import coil.decode.ImageDecoderDecoder
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
-
-// ============================================================================
-// ПАЛИТРА КЛАВИШ, ЗНАЧКИ, ЦВЕТА И ДОЛИ ФОРМЫ
-// ============================================================================
 
 @Immutable
 data class KeyPalette(
@@ -197,39 +60,6 @@ fun buildKeyPalette(cs: ColorScheme, s: KeyboardSettings): KeyPalette {
         muted = if (s.colorKeyText != 0 || s.colorKey != 0) onLetter.copy(alpha = 0.66f) else cs.onSurfaceVariant
     )
 }
-
-@Composable
-fun rememberKeyPalette(settings: KeyboardSettings): KeyPalette {
-    val cs = MaterialTheme.colorScheme
-    return remember(
-        cs, settings.colorBackground, settings.colorKey, settings.colorKeyText, settings.colorFunc,
-        settings.colorFuncText, settings.colorAccent, settings.colorAccentText, settings.keyOpacity
-    ) { buildKeyPalette(cs, settings) }
-}
-
-/** Фоновая картинка декодируется в фоне один раз на версию файла. */
-@Composable
-fun rememberBackgroundBitmap(version: Long, video: Boolean = false, fileName: String = KeyboardPrefs.BG_IMAGE_FILENAME): ImageBitmap? {
-    val context = LocalContext.current
-    val state = androidx.compose.runtime.key(version, video, fileName) { produceState<ImageBitmap?>(null) {
-        value = if (version == 0L) null else withContext(Dispatchers.IO) {
-            runCatching {
-                if (video) return@runCatching readBackgroundVideoFrame(context)
-                val f = File(context.filesDir, fileName)
-                if (!f.exists()) null else {
-                    // файл уже уменьшен при выборе, но на всякий случай — не больше ~2000 px по стороне
-                    val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    android.graphics.BitmapFactory.decodeFile(f.absolutePath, o)
-                    var sample = 1
-                    while (maxOf(o.outWidth, o.outHeight) / sample > 2048) sample *= 2
-                    android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
-                }
-            }.getOrNull()
-        }
-    } }
-    return state.value
-}
-
 enum class Glyph { SHIFT, CAPS, BACKSPACE, BACKSPACE_TAG, ARROW, RETURN, GLOBE, EMOJI, GRID }
 
 @Composable
@@ -322,23 +152,6 @@ internal fun keyColors(type: KeyType, shift: ShiftState, p: KeyPalette): KeyColo
     KeyType.ENTER -> KeyColors(p.accent, p.onAccent, lerp(p.accent, p.onAccent, 0.18f), p.onAccent)
     KeyType.SPACER -> KeyColors(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent)
 }
-
-/**
- * Клавиша без подложки: ни плашки, ни тени, ни обводки — только подпись на фоне клавиатуры.
- * Нажатие при этом по-прежнему подсвечивается акцентом (или цветом нажатия из темы).
- */
-internal fun KeyStyle.withoutPlate(): KeyStyle = copy(
-    material = SkinMaterial.NONE,
-    fill = null,
-    border = null,
-    borderWidth = 0f,
-    shadow = 0f,
-    shadowColor = null,
-    glow = null,
-    glass = null,
-    bevel = 0f,
-    inset = 0f
-)
 
 /** Доля скругления от меньшей стороны: в покое → при нажатии (морфинг формы). */
 internal fun shapeFractions(type: KeyType): Pair<Float, Float> = when (type) {

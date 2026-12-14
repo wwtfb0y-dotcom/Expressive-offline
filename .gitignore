@@ -24,3 +24,8 @@ AGENTS.md
 tools/video/out-*.mp4
 tools/video/chk*.png
 tools/video/render.log
+
+__pycache__/
+*.apk
+*.idsig
+*.p12
